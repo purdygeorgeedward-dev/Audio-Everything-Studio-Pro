@@ -9,3 +9,5 @@ Verification in local host: C++ pulse-clock test passed at 48 kHz, 120 BPM with 
 Remaining: CI result and APK installation; Galaxy A26 latency and route changes; rotation, interrupted saves, input recording, real audio graph, arrange and export. Do not treat native probe output as measured round-trip latency. No third-party media bundled.
 
 CI attempt 1: both Java model and native pulse-clock tests passed. The runner Android setup action requested obsolete SDK package `tools` and failed before compiling. Removed that setup action in favor of the preinstalled SDK manager; retry pending.
+
+CI attempt 2: SDK installation, Java and C++ compilation and assembleDebug succeeded. Lint rejected windowLightNavigationBar (API 27) with minSdk 26; removed only the incompatible theme attribute. Rerun requested with lint still enforced.
