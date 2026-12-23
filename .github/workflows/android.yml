@@ -1,0 +1,38 @@
+name: Android foundation CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify project model
+        run: |
+          mkdir -p /tmp/studio-test
+          javac -d /tmp/studio-test app/src/main/java/com/purdy/studio/StudioLibrary.java tests/StudioLibraryTest.java
+          java -cp /tmp/studio-test com.purdy.studio.StudioLibraryTest
+      - name: Verify native pulse clock
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror tests/pulse_clock_test.cpp -o /tmp/studio-clock-test
+          /tmp/studio-clock-test
+      - uses: android-actions/setup-android@v3
+      - name: Install pinned SDK and native toolchain
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Assemble and lint debug build
+        run: gradle --no-daemon :app:assembleDebug :app:lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Audio-Everything-Studio-Pro-dev
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
